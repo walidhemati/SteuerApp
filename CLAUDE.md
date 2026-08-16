@@ -52,7 +52,7 @@ it is. It does not license lowering the evidence bar anywhere in this file.
 | Last updated | 2026-08-16 (build, tests, release-variant build and repo docs all re-verified that day) |
 | Build | `:app:assembleDebug` **succeeds** on JDK 21 → `app/build/outputs/apk/debug/app-debug.apk`, 84.8 MiB (debug, unminified, unstripped native libs). 0 Kotlin compiler warnings. `:app:assembleRelease` also succeeds → `app-release-unsigned.apk`, 77.7 MiB, **unsigned**. |
 | Unit tests | **352 tests / 0 failures / 0 errors / 0 skipped**, 12 test classes, 2.6 s of test execution. Counted from `app/build/test-results/testDebugUnitTest/*.xml` after `--rerun-tasks` on 2026-08-16. |
-| Instrumented tests | none — there is no `androidTest` source set. The `testInstrumentationRunner` line in `app/build.gradle.kts` is inert boilerplate. |
+| Instrumented tests | **5 tests, 0 failures** on `Medium_Phone_API_36.0`, 2026-08-16 — `app/src/androidTest/`, one class (`OcrPipelineInstrumentedTest`). They exist for one reason: ML Kit only runs on a real Android runtime, so `OcrService` is the one component the JVM suite cannot cover. Run with `:app:connectedDebugAndroidTest`; **not** part of CI, which has no emulator. |
 | Room schema version | **4**, with `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, no `fallbackToDestructiveMigration`, `exportSchema = false` |
 | Last device/emulator verification | 2026-08-12, emulator `Medium_Phone_API_36.0` (API 36). No verification on physical hardware, ever. |
 | Repo state | Public on GitHub since 2026-08-16 (`walidhemati/SteuerApp`, default branch `main`). Licensed **Apache-2.0** (`LICENSE`), with `NOTICE` disclosing the proprietary ML Kit dependency. `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`, two issue templates and GitHub Actions CI (JDK 17 + 21) all present. |
@@ -82,9 +82,13 @@ Verified means observed running, not merely compiled (see the maintenance protoc
 
 ### Built but unverified
 
-- **The OCR path with a real photograph.** Never done. Every parser fixture is typed text — the 41
-  tests in `ReceiptTextParserTest` never see real ML Kit output. The camera *preview* works; no
-  photograph has been through OCR → parser → classifier.
+- **The OCR path with a real photograph.** Still never done. As of 2026-08-16 the pipeline *has* been
+  exercised end to end against genuine ML Kit output — `OcrPipelineInstrumentedTest` renders a receipt
+  to a bitmap, runs the real recogniser, then the parser, then the classifier — and that immediately
+  found a defect (see Known gaps). The 41 JVM tests in `ReceiptTextParserTest` still only see typed
+  text. But a rendered bitmap is the easiest input an OCR engine ever gets: a camera capture adds
+  skew, blur, uneven lighting, shadow, paper curl and thermal-print fade, none of which has been
+  tested. The camera *preview* works; no photograph has been through OCR → parser → classifier.
 - **The Claude/AI path against the live API.** The code, schema and error handling exist and are
   unit-tested at the coordinator level, but there is no record of an end-to-end call.
 - **`MIGRATION_1_2` and `MIGRATION_2_3` on a device.** Only `3_4` has an emulator verification on
@@ -144,11 +148,14 @@ Publication-critical items first (1–7), then the two largest standing technica
    command are in the build section; the wrapper-regeneration step is gone; and the Datenschutz
    section now matches the in-app string. "Build it yourself and sideload the debug APK" is stated.
 7. ~~Fix `bundesland_hinweis`.~~ **Done 2026-08-16**, see Known build warnings above.
-8. **Get one real photograph through the OCR path.** This is the project's largest unverified claim
-   and the thing no amount of unit testing can substitute for. Cheapest credible route: an
-   `androidTest` source set feeding a bitmap straight into `OcrService`, which also gives the project
-   the instrumented source set it currently lacks. Failing that, a physical device or
-   `-camera-back webcam0`. Until this is done, nothing may describe the OCR path as verified.
+8. **Reunite amounts with their labels, then get a real photograph through the OCR path.** The
+   `androidTest` source set now exists and immediately earned its keep: ML Kit detaches an amount from
+   its label depending on layout, so `labourCostCents` and `vatCents` come back null on an invoice
+   that states them plainly, and §35a is then computed on the gross. Fix that first — `OcrService`
+   returns only `visionText.text` and throws away the per-block bounding boxes that would let a label
+   and an amount on the same baseline be rejoined. Then get a **real photograph** through the path:
+   a physical device, or `-camera-back webcam0`. Until that happens, nothing may describe the OCR path
+   as verified against real captures.
 9. **Decide the signing story.** The build half is done: `:app:assembleRelease` was run for the first
    time on 2026-08-16 and succeeds, `lintVitalRelease` included — so the release variant compiles and
    the question is purely distribution. It emits `app-release-unsigned.apk` (77.7 MiB), which cannot
@@ -269,10 +276,13 @@ fresh clone will trip over; it holds no secrets, but it does leak a local path, 
 AGP 8.7.3, Kotlin 2.0.21, KSP 2.0.21-1.0.27, Compose BOM 2024.10.01, compileSdk/targetSdk 35,
 minSdk 26 (Android 8.0). Dependencies are pinned in `gradle/libs.versions.toml` — add libraries
 there, never inline in `build.gradle.kts`, and never with a dynamic (`+`) version. There is no lint
-configuration (no `lint {}` block, no `lint.xml`, no ktlint/detekt/spotless) and no instrumented
-source set; every test is a plain JVM JUnit 4 test, which is precisely why the tax layer is kept free
-of Android imports. The whole test dependency set is `junit:junit:4.13.2` — no Robolectric, no MockK,
-no Truth, no coroutines-test.
+configuration (no `lint {}` block, no `lint.xml`, no ktlint/detekt/spotless). Almost every test is a
+plain JVM JUnit 4 test, which is precisely why the tax layer is kept free of Android imports; the one
+exception is `app/src/androidTest/`, which exists solely because ML Kit cannot run on the JVM.
+**Anything testable without a device belongs in `test/`, not there** — instrumented tests are slower,
+need an emulator, and are not run by CI. The JVM test dependency is `junit:junit:4.13.2` alone — no
+Robolectric, no MockK, no Truth, no coroutines-test; `androidTest` adds only `androidx.test` runner,
+`ext:junit` and `core-ktx`.
 
 `gradle/wrapper/gradle-wrapper.jar` is present and is the one binary that *should* be committed. Do
 not regenerate the wrapper from whatever `gradle` happens to be on your PATH.
@@ -815,10 +825,14 @@ Money in the schema is `Long` cents throughout (`grossAmountCents`, `vatAmountCe
 ## Test suite
 
 **352 JVM unit tests, 0 failures, 0 errors, 0 skipped** — counted from the XML on 2026-08-16 after
-`--rerun-tasks`. 12 test classes, matching the 12 `.kt` files under `app/src/test/`. No instrumented
-tests exist. Test-to-main ratio is ~0.50 by lines (6,043 / 12,156), concentrated where it matters: 11
-of the 12 files cover `tax/` and `ocr/`, the pure-Kotlin domain layer. There are no UI, DB or API
-tests.
+`--rerun-tasks`. 12 test classes, matching the 12 `.kt` files under `app/src/test/`. Test-to-main
+ratio is ~0.50 by lines (6,043 / 12,156), concentrated where it matters: 11 of the 12 files cover
+`tax/` and `ocr/`, the pure-Kotlin domain layer. There are no UI, DB or API tests.
+
+Separately, **5 instrumented tests** in `app/src/androidTest/` (`OcrPipelineInstrumentedTest`), last
+run green on `Medium_Phone_API_36.0` on 2026-08-16 via `:app:connectedDebugAndroidTest`. They are the
+only tests that see real ML Kit output, and they are **not** run by CI — no emulator there — so run
+them by hand before claiming anything about the OCR path.
 
 | File | Tests | Pins |
 |---|---:|---|
@@ -861,15 +875,32 @@ Testing discipline that must survive changes:
 
 ## Known gaps — read before claiming anything works
 
-- **OCR has never been tested with a real photograph.** All receipt fixtures are typed text. Real ML
-  Kit output is messier — scrambled line order, merged price columns, `0`/`O` and `1`/`l` confusion.
-  The corpus handles folded umlauts but not character-level OCR noise. The camera *preview*
-  demonstrably works, but no photograph has been through OCR → parser → classifier. An attempt to
-  inject a rendered invoice through the emulator's `-virtualscene-poster` failed: the scene's poster
-  placement is baked into the shipped asset and the override did not appear in the camera view.
-  Testing this needs a physical device, a webcam passthrough (`-camera-back webcam0`), or an
-  `androidTest` source set feeding a bitmap straight into `OcrService`. Do not describe the OCR path
-  as verified.
+- **ML Kit returns amounts detached from their labels, and it costs the §35a labour basis.**
+  Found 2026-08-16 by the new instrumented suite, on a *clean rendered bitmap* — no photograph
+  involved. ML Kit groups text spatially, so a two-column receipt (labels left, amounts right) comes
+  back as **all the labels, then all the amounts**. `ReceiptTextParser` looks for an amount on or just
+  after a label's line, so it finds neither: `labourCostCents` and `vatCents` both come back null on
+  an invoice that states them plainly.
+
+  The consequence is real money. `RulesEngine.eligibleBaseCents()` falls back to the gross, so §35a is
+  computed on the whole invoice — €690 instead of the stated €480 of Arbeitskosten, a **44 %
+  overstatement** — with `taxCreditsAssumeFullInvoiceIsLabour` raised. The safety design holds (the
+  parser stays silent rather than guessing, and the assumption is flagged, not hidden), but the
+  "labourCostCents makes the figure exact" path in invariant 4a may almost never fire on real input.
+  Pinned by `mlKitSeparatesAmountsFromLabels_soLabourCostIsLost`; **fixing the parser means editing
+  that assertion**, which is the fix and not a weakening. The obvious approach is to reunite a label
+  with a spatially separated amount — ML Kit exposes per-block bounding boxes, which `OcrService`
+  currently discards by returning only `visionText.text`.
+
+- **OCR has still never seen a real photograph.** Rendered bitmaps now go through the real engine
+  (see below), but a camera capture adds perspective skew, motion blur, uneven lighting, shadow,
+  paper curl, thermal-print fade and JPEG artefacts on top of the grouping problem above. The corpus
+  handles folded umlauts but not character-level noise (`0`/`O`, `1`/`l`). The camera *preview*
+  demonstrably works; no photograph has been through OCR → parser → classifier. An attempt to inject
+  a rendered invoice through the emulator's `-virtualscene-poster` failed: the poster placement is
+  baked into the shipped asset and the override did not appear in the camera view. This still needs a
+  physical device or a webcam passthrough (`-camera-back webcam0`). **Do not describe the OCR path as
+  verified against real captures.**
 - **`ReceiptTextParser` has two known heuristic defects**, both pinned by tests describing actual
   rather than desired behaviour: an ISO-looking token anywhere in the text (an order number like
   `Auftragsnr. 2025-07-09`) outranks the printed invoice date, which feeds the wrong-`taxYear` gap

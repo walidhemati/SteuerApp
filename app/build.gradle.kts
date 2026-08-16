@@ -104,4 +104,13 @@ dependencies {
     // Plain-JVM unit tests for the tax layer (no Android dependencies needed:
     // RulesEngine/TaxRuleTable are pure Kotlin and the entities are data classes).
     testImplementation(libs.junit)
+
+    // Instrumented tests. These exist for exactly one reason: ML Kit only runs on a
+    // real Android runtime, so OcrService is the one component that CANNOT be covered
+    // by the JVM suite. Everything testable without a device belongs in test/, not here.
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.core.ktx)
+    androidTestImplementation(libs.kotlinx.coroutines.android)
 }
