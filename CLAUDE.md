@@ -16,7 +16,8 @@ source — both are meant to be true, and if one is wrong it gets fixed rather t
   nothing, and is the standing false-green trap here.
 - Count tests from `app/build/test-results/testDebugUnitTest/*.xml`, never from the console.
 - `JAVA_HOME` must point at a JDK 17–21. JDK 25 fails before compiling anything.
-- **This is not a git repository.** There is no rollback — copy the tree before a large refactor.
+- **Public repository.** <https://github.com/walidhemati/SteuerApp>. Anything you commit is public and
+  permanent — never commit a key, a real receipt, or personal data.
 - Money is `Long` cents, and income deductions and tax credits are never summed. Rates are integer
   basis points on the tariff side but integer *whole percent* in `TaxRule` — read
   [Money, rates and numeric types](#money-rates-and-numeric-types) before touching either.
@@ -47,14 +48,14 @@ it is. It does not license lowering the evidence bar anywhere in this file.
 | Field | Value |
 |---|---|
 | Version | `versionName 1.0` / `versionCode 1` (`app/build.gradle.kts`) |
-| Branch | — (not a git repository yet; no branches exist) |
+| Branch | `main` (only branch; no branches have been cut yet) |
 | Last updated | 2026-08-16 |
 | Build | `:app:assembleDebug` **succeeds** on JDK 21 → `app/build/outputs/apk/debug/app-debug.apk`, 84.8 MiB (debug, unminified, unstripped native libs). 0 Kotlin compiler warnings; 2 non-Kotlin build warnings, see below. |
 | Unit tests | **352 tests / 0 failures / 0 errors / 0 skipped**, 12 test classes, 2.6 s of test execution. Counted from `app/build/test-results/testDebugUnitTest/*.xml` after `--rerun-tasks` on 2026-08-16. |
 | Instrumented tests | none — there is no `androidTest` source set. The `testInstrumentationRunner` line in `app/build.gradle.kts` is inert boilerplate. |
 | Room schema version | **4**, with `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, no `fallbackToDestructiveMigration`, `exportSchema = false` |
 | Last device/emulator verification | 2026-08-12, emulator `Medium_Phone_API_36.0` (API 36). No verification on physical hardware, ever. |
-| Repo state | Not a git repository. No `LICENSE`, no `CONTRIBUTING.md`, no `SECURITY.md`, no `.github/`, no CI. `.gitignore` exists but is missing `.kotlin/`. |
+| Repo state | Public on GitHub since 2026-08-16 (`walidhemati/SteuerApp`, default branch `main`, one commit). **No `LICENSE` yet — the code is therefore all-rights-reserved, see [Next up](#next-up) item 1.** No `CONTRIBUTING.md`, no `SECURITY.md`, no `PRIVACY.md`, no `.github/`, no CI. |
 | Code size | 59 main sources / 12,156 lines; 12 test sources / 6,043 lines; 3,381 comment lines in `main` — ~28 % of all lines, ~30 % of non-blank lines, deliberately. |
 
 **Known build warnings (real, reproducible, not yet fixed):**
@@ -101,17 +102,19 @@ Verified means observed running, not merely compiled (see the maintenance protoc
 
 Publication-critical items first (1–7), then the two largest standing technical risks (8–9).
 
-1. **`LICENSE`** — absent, and legally blocking: without one the code is all-rights-reserved and
-   nobody may fork it. Note the complication: `com.google.mlkit:text-recognition` is a proprietary
-   Google binary under the ML Kit terms; everything else (Room, Compose, OkHttp/Retrofit, Tink,
-   SQLCipher Community) is Apache-2.0/BSD. Apache-2.0 or EUPL-1.2 is the low-friction pick; whatever
-   is chosen, add a short dependency/licence note disclosing the ML Kit exception.
-2. **`git init` plus one reviewed initial commit.** Add `.kotlin/` to `.gitignore` first — the
-   directory exists in the tree and no current pattern matches it. Confirm `local.properties`,
-   `*.keystore`, `*.jks`, `apikeys.properties` stay excluded (they already are) and that
-   `app/build/` — 399 MB, including an ≈85 MiB APK — never enters the index. Before the first commit,
-   run a secret scan over the working tree (e.g. `gitleaks detect --no-git`) and record the tool and
-   date in the commit message; a clean history is worth more than a clean-up commit later.
+1. **`LICENSE` — now the most urgent item, because the repository is already public.** Absent, and
+   legally blocking: without one the code is all-rights-reserved, so nobody may fork it, and a public
+   repo with no licence does not satisfy a FOSS publication requirement. Note the complication:
+   `com.google.mlkit:text-recognition` is a proprietary Google binary under the ML Kit terms;
+   everything else (Room, Compose, OkHttp/Retrofit, Tink, SQLCipher Community) is Apache-2.0/BSD.
+   Apache-2.0 or EUPL-1.2 is the low-friction pick; whatever is chosen, add a short
+   dependency/licence note disclosing the ML Kit exception.
+2. ~~`git init` plus one reviewed initial commit.~~ **Done 2026-08-16.** `.kotlin/` was added to
+   `.gitignore` first; `local.properties`, `*.keystore`, `*.jks`, `apikeys.properties`, `app/build/`
+   and the APK were all confirmed excluded (92 files / 1.2 MB staged); a secret-pattern scan over the
+   staged content found no key material. Commits are authored as
+   `walidhemati@users.noreply.github.com` — keep it that way rather than the Shikenso work address,
+   since this is personal side work and commit metadata is public and permanent.
 3. **CI (GitHub Actions).** Warranted more here than in a typical repo, because the local runner has
    a documented false-green trap. A hosted runner has no stale Gradle cache, so
    `:app:testDebugUnitTest --rerun-tasks` + `:app:assembleDebug --rerun-tasks` is a genuine check.
@@ -263,10 +266,13 @@ no Truth, no coroutines-test.
 `gradle/wrapper/gradle-wrapper.jar` is present and is the one binary that *should* be committed. Do
 not regenerate the wrapper from whatever `gradle` happens to be on your PATH.
 
-**This directory is not a git repository yet.** There is no version control and no rollback — copy
-the tree before a large refactor. Do not run `git init` unless asked: [Next up](#next-up) item 2 is a
-backlog entry, not standing authorisation, and the initial commit needs a reviewed `.gitignore` and a
-secret scan first.
+**This is a public git repository** — <https://github.com/walidhemati/SteuerApp>, default branch
+`main`, published 2026-08-16. Everything you commit is world-readable and permanent: a key, a real
+receipt or a personal detail cannot be taken back by a later commit, only by a history rewrite on a
+repo that may already have been cloned. Check `git status` before committing rather than reaching for
+`git add -A`, and keep `.gitignore` ahead of anything that generates output. Commits are authored as
+`walidhemati@users.noreply.github.com`; this is personal side work, so do not switch that to the
+Shikenso address. Do not force-push `main`.
 
 ---
 
@@ -916,16 +922,18 @@ Append-only. One row per version bump; do not edit past rows.
 | 1.0 (1) | 2026-08-12 | — | v4 work: euro estimate via §32a/Soli/Kirchensteuer, §149 AO deadlines, document checklist + Pflichtveranlagung check, Room schema 4 (verified on `Medium_Phone_API_36.0`) | 352 / 0 fail / 0 skip |
 
 `app/build.gradle.kts` currently declares `versionCode 1` / `versionName "1.0"`, and Room schema
-versions 1–3 exist in the tree as registered migrations. There is no version-control history, no tag
-and no changelog, so earlier bumps and any prior distribution can be neither confirmed nor ruled out:
-treat this table as starting here rather than as a complete record. The 2026-08-16 re-verification
-(build, 352 tests, this document) changed no code and therefore adds no row.
+versions 1–3 exist in the tree as registered migrations. Version control starts at the initial commit
+of 2026-08-16; nothing before that was tracked, so earlier bumps and any prior distribution can be
+neither confirmed nor ruled out. Treat this table as starting here rather than as a complete record.
+The 2026-08-16 work (re-verification, this document, first commit) changed no application code and
+therefore adds no row. Tagging starts at the next bump: tag `v<versionName>` and name the tag as the
+rollback point in its row.
 
 ---
 
 ## Branch log
 
-Empty — this directory is not a git repository yet and no branches exist. Until it is one, the
+Empty — `main` is the only branch; none have been cut yet. While work happens directly on `main`, the
 [on-any-code-change trigger](#maintenance-protocol) is what binds: update `Last updated` and any
 Status row your edit invalidated, in the same edit.
 
