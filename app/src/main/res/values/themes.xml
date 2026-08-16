@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base application theme. The actual Compose UI colors are defined in the
+         Compose theme (Material 3); this XML theme only provides a no-ActionBar
+         DayNight shell for the launcher/splash and the Activity window. -->
+    <style name="Theme.SteuerApp" parent="Theme.Material3.DayNight.NoActionBar" />
+</resources>

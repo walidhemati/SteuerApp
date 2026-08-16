@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    FileProvider path configuration.
+
+    Exposes ONLY the generated tax-return PDFs under filesDir/exports/ as
+    shareable content:// URIs. No other internal storage (encrypted receipt
+    images, the SQLCipher DB, Tink keysets, the API key) is ever exposed here.
+-->
+<paths>
+    <files-path
+        name="exports"
+        path="exports/" />
+</paths>

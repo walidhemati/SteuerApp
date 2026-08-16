@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Steuer-Belege</string>
+
+    <!-- Screen titles -->
+    <string name="title_receipt_capture">Beleg erfassen</string>
+    <string name="title_receipt_list">Belege</string>
+    <string name="title_receipt_detail">Beleg-Details</string>
+    <string name="title_tax_profile">Steuerprofil</string>
+    <string name="title_tax_return">Steuererklärung</string>
+    <string name="title_settings">Einstellungen</string>
+
+    <!-- Actions -->
+    <string name="steuererklaerung_erstellen">Steuererklärung erstellen</string>
+    <string name="alle_daten_loeschen">Alle Daten löschen</string>
+    <string name="beleg_aufnehmen">Beleg aufnehmen</string>
+    <string name="speichern">Speichern</string>
+    <string name="abbrechen">Abbrechen</string>
+    <string name="loeschen">Löschen</string>
+    <string name="ja">Ja</string>
+    <string name="nein">Nein</string>
+    <string name="zugriff_erlauben">Zugriff erlauben</string>
+    <string name="erneut_versuchen">Erneut versuchen</string>
+    <string name="fehler_titel">Fehler</string>
+
+    <!-- Capture pipeline step labels (spinner) -->
+    <string name="schritt_verschluesseln">Bild wird verschlüsselt…</string>
+    <string name="schritt_ocr">Texterkennung läuft…</string>
+    <string name="schritt_lokale_einstufung">Beleg wird eingestuft…</string>
+    <string name="schritt_claude">Claude prüft den Beleg…</string>
+    <string name="schritt_gespeichert">Gespeichert…</string>
+
+    <!-- Receipt fields -->
+    <string name="feld_haendler">Händler</string>
+    <string name="feld_datum">Datum</string>
+    <string name="feld_bruttobetrag">Bruttobetrag</string>
+    <string name="feld_umsatzsteuer">Umsatzsteuer</string>
+    <string name="feld_kategorie">Kategorie</string>
+    <string name="feld_abzugsfaehig">Abzugsfähig</string>
+    <string name="feld_paragraph">Zitierter §</string>
+    <string name="feld_steuerjahr">Steuerjahr</string>
+    <string name="feld_notizen">Notizen</string>
+
+    <!-- Settings: optional AI assistance (off by default) -->
+    <string name="ai_unterstuetzung_titel">KI-Unterstützung</string>
+    <string name="ai_unterstuetzung_aktivieren">KI-Prüfung durch Claude aktivieren</string>
+    <string name="ai_unterstuetzung_hinweis">Optional und standardmäßig aus. Wenn aktiviert, wird der auf dem Gerät erkannte Beleg-Text zur Zweitmeinung an die Anthropic-API gesendet – niemals das Belegbild. Ohne diese Option arbeitet die App vollständig: Belege werden offline anhand hinterlegter Steuerregeln eingestuft.</string>
+    <string name="ai_unterstuetzung_aus_hinweis">KI-Prüfung ist aus. Belege werden lokal anhand hinterlegter Steuerregeln eingestuft – der API-Schlüssel wird dafür nicht benötigt.</string>
+
+    <!-- Settings: Claude API key (subordinate to the switch above) -->
+    <string name="claude_api_key">Claude API-Schlüssel</string>
+    <string name="claude_api_key_hint">API-Schlüssel eingeben</string>
+    <string name="claude_api_key_gespeichert">Schlüssel gespeichert (verschlüsselt)</string>
+    <string name="claude_api_key_fehlt">Kein Schlüssel gespeichert</string>
+    <string name="api_key_helper">Nur nötig, wenn die KI-Prüfung oben aktiviert ist. Der Schlüssel wird verschlüsselt gespeichert (Android Keystore + Tink) und verlässt das Gerät ausschließlich als Authentifizierungs-Header an api.anthropic.com.</string>
+    <string name="datenschutz_titel">Datenschutz</string>
+    <string name="datenschutz_hinweis">Texterkennung (OCR) und steuerliche Einstufung laufen standardmäßig vollständig auf dem Gerät, ohne Netzwerkzugriff. Nur wenn die KI-Prüfung oben eingeschaltet ist, wird der erkannte Beleg-Text an Claude gesendet. Das Belegbild verlässt das Gerät in keinem Fall.</string>
+    <string name="daten_loeschen_titel">Alle Daten löschen?</string>
+    <string name="daten_loeschen_hinweis">Alle Belege, Bilder, Ihr Steuerprofil und der API-Schlüssel werden unwiderruflich gelöscht. Die App wird anschließend beendet.</string>
+    <string name="daten_geloescht">Alle Daten wurden gelöscht.</string>
+
+    <!-- Tax profile -->
+    <string name="steuerklasse">Steuerklasse</string>
+    <string name="steuerpflichtiger_typ">Art des Steuerpflichtigen</string>
+    <string name="familienstand">Familienstand</string>
+    <string name="profil_gespeichert">Steuerprofil gespeichert</string>
+    <string name="typ_employee">Angestellte:r</string>
+    <string name="typ_freelancer">Freiberufler:in</string>
+    <string name="typ_self_employed">Selbstständig</string>
+    <string name="typ_pensioner">Rentner:in</string>
+    <string name="familienstand_single">ledig</string>
+    <string name="familienstand_married">verheiratet</string>
+    <string name="familienstand_divorced">geschieden</string>
+    <string name="familienstand_widowed">verwitwet</string>
+
+    <!-- Permissions -->
+    <string name="kamera_berechtigung_benoetigt">Kamerazugriff wird zum Erfassen von Belegen benötigt.</string>
+
+    <!-- Receipt list -->
+    <string name="liste_leer">Noch keine Belege erfasst. Tippen Sie auf +, um einen Beleg aufzunehmen.</string>
+    <string name="filter_jahr">Nach Steuerjahr filtern</string>
+    <string name="filter_alle_jahre">Alle Jahre</string>
+
+    <!-- Receipt detail / verdict -->
+    <string name="einschaetzung_titel">Steuerliche Einschätzung</string>
+    <string name="feld_konfidenz">Konfidenz</string>
+    <string name="feld_begruendung">Begründung</string>
+    <!-- formatted="false": the sentence contains two literal percent signs and no
+         placeholders, which aapt2 otherwise reports as a non-positional format. -->
+    <string name="konfidenz_erklaerung" formatted="false">Die Konfidenz zeigt, wie viele und wie starke Merkmale für diese Kategorie sprechen. Bei der lokalen Einstufung ergibt ein einzelnes Merkmal höchstens 45 %, und mehr als 90 % werden nie vergeben; eine KI-Einschätzung nennt ihre eigene Konfidenz.</string>
+
+    <!-- Verdict provenance: which engine decided -->
+    <string name="quelle_titel">Quelle der Einschätzung</string>
+    <string name="quelle_lokal">Lokale Steuerregeln (offline)</string>
+    <string name="quelle_ki">Claude (KI)</string>
+    <string name="quelle_manuell">Manuell gesetzt</string>
+    <string name="quelle_kurz_lokal">lokal erkannt</string>
+    <string name="quelle_kurz_ki">mit KI geprüft</string>
+    <string name="quelle_kurz_manuell">manuell gesetzt</string>
+    <string name="feld_merkmale">Erkannte Merkmale</string>
+
+    <!-- Non-blocking notices on the capture result card -->
+    <string name="ki_fehlgeschlagen_netzwerk">Die KI-Prüfung war nicht erreichbar (Netzwerk) — es wird die lokale Einschätzung verwendet.</string>
+    <string name="ki_fehlgeschlagen_schluessel">Für die KI-Prüfung ist kein gültiger API-Schlüssel hinterlegt — es wird die lokale Einschätzung verwendet.</string>
+    <string name="ki_fehlgeschlagen_antwort">Die Antwort der KI war nicht verwertbar — es wird die lokale Einschätzung verwendet.</string>
+    <string name="kein_steuerprofil_hinweis">Kein Steuerprofil hinterlegt — die Einschätzung ist dadurch ungenauer.</string>
+    <string name="abzugsfaehig_ja">Abzugsfähig</string>
+    <string name="abzugsfaehig_nein">Nicht abzugsfähig</string>
+    <string name="notiz_gespeichert">Notiz gespeichert</string>
+    <string name="beleg_bild">Belegbild</string>
+    <string name="beleg_geloescht">Beleg gelöscht</string>
+    <string name="laden">Wird geladen…</string>
+
+    <!-- Tax return / PDF -->
+    <string name="tax_return_intro">Erstellt eine kategorisierte PDF-Zusammenstellung für das gewählte Steuerjahr zur Übernahme in Mein ELSTER.</string>
+    <string name="tax_return_year">Steuerjahr</string>
+    <string name="tax_return_wird_erstellt">Steuererklärung wird erstellt…</string>
+    <string name="tax_return_fertig">PDF erstellt für Steuerjahr %1$d</string>
+    <string name="tax_return_fehler">Die Steuererklärung konnte nicht erstellt werden. Bitte versuchen Sie es erneut.</string>
+    <string name="fehler_bild_speichern">Das Bild konnte nicht verschlüsselt gespeichert werden. Bitte prüfen Sie den freien Speicherplatz und versuchen Sie es erneut.</string>
+    <string name="fehler_texterkennung">Die Texterkennung ist fehlgeschlagen. Bitte fotografieren Sie den Beleg erneut – gut ausgeleuchtet und möglichst gerade von oben.</string>
+    <string name="tax_return_pdf_teilen">PDF teilen / öffnen</string>
+    <string name="pendeln_titel">Weg zur Arbeit</string>
+    <string name="pendeln_hinweis">Für die Entfernungspauschale (§9 EStG). Zählt die einfache Entfernung, nicht Hin- und Rückweg. Für viele Arbeitnehmer ist das der größte Posten der Werbungskosten.</string>
+    <string name="pendeln_km">Einfache Entfernung (km)</string>
+    <string name="pendeln_tage">Arbeitstage im Jahr</string>
+    <string name="pendeln_unvollstaendig">Bitte beide Felder ausfüllen – aus nur einem Wert lässt sich die Entfernungspauschale nicht berechnen.</string>
+    <string name="tax_return_pendelpauschale">davon Entfernungspauschale</string>
+    <string name="tax_return_hinweis_pendeln_fehlt">Keine Entfernungspauschale berücksichtigt – Pendelstrecke und Arbeitstage sind im Steuerprofil nicht erfasst. Für Arbeitnehmer ist das meist der größte Abzugsposten.</string>
+    <string name="tax_return_hinweis_pendeln_cap">Die Entfernungspauschale übersteigt €4.500. Dieser Höchstbetrag gilt, wenn Sie NICHT den eigenen oder einen Firmenwagen nutzen (§9 Abs. 1 Nr. 4 EStG) – bitte selbst prüfen.</string>
+    <string name="tax_return_summe">Summe anrechenbar</string>
+    <string name="tax_return_summe_einkommen">Abzug vom Einkommen</string>
+    <string name="tax_return_summe_steuerermaessigung">Steuerermäßigung (§35a)</string>
+    <string name="tax_return_hinweis_einheiten">Die beiden Summen sind nicht addierbar: der Einkommensabzug senkt das zu versteuernde Einkommen (Ersparnis = Betrag × persönlicher Steuersatz), die Steuerermäßigung senkt die Steuer unmittelbar.</string>
+    <string name="tax_return_hinweis_35a_brutto">§35a wurde auf den vollen Rechnungsbetrag gerechnet und ist daher eine Obergrenze. Begünstigt sind nur die Arbeitskosten – der Materialanteil ist herauszurechnen.</string>
+    <string name="tax_return_hinweis_regeljahr">Für %1$d liegen keine geprüften Regeln vor. Angewendet wurden die Regeln für %2$d – die Beträge sind nur Anhaltspunkte.</string>
+    <string name="tax_return_lohnt_sich">Einzelaufstellung lohnt sich (übersteigt den Pauschbetrag).</string>
+    <string name="tax_return_lohnt_nicht">Pauschbetrag wird automatisch gewährt (Einzelaufstellung lohnt sich nicht).</string>
+    <string name="tax_return_elster_titel">Übernahme in Mein ELSTER</string>
+    <string name="tax_return_disclaimer">Keine Steuerberatung — Werte vor Übernahme in Mein ELSTER prüfen.</string>
+    <string name="tax_return_erneut">Neu erstellen</string>
+    <string name="tax_return_teilen_chooser">Steuererklärung-PDF</string>
+
+    <!-- Tax profile: income and annex-tax inputs for the euro estimate (§32a, SolzG) -->
+    <string name="einkommen_titel">Einkommen</string>
+    <string name="einkommen_hinweis">Nur für die Schätzung der Ersparnis in Euro. Gemeint ist das zu versteuernde Einkommen aus Ihrem letzten Steuerbescheid – nicht das Bruttogehalt. Ein Bruttogehalt an dieser Stelle lässt die Ersparnis zu hoch erscheinen. Ohne Angabe rechnet die App weiter, zeigt dann aber nur die Abzugsbeträge und keine Euro-Ersparnis.</string>
+    <string name="einkommen_feld">Zu versteuerndes Einkommen (€ pro Jahr)</string>
+    <string name="bundesland_titel">Bundesland</string>
+    <string name="bundesland_keine_angabe">keine Angabe</string>
+    <string name="bundesland_hinweis">Wird nur für den Kirchensteuersatz benötigt: 8 % in Bayern und Baden-Württemberg, 9 % in den übrigen Ländern.</string>
+    <string name="kirchensteuer_pflichtig">Kirchensteuerpflichtig</string>
+    <string name="kinder_titel">Kinder</string>
+    <string name="kinder_hinweis">Kinder, für die Sie Kindergeld oder einen Freibetrag nach §32 Abs. 6 EStG erhalten. Senkt die zumutbare Belastung bei Krankheitskosten (§33 Abs. 3 EStG).</string>
+    <string name="kinder_anzahl">Anzahl Kinder</string>
+    <string name="familienstand_splitting_hinweis">Bei „verheiratet“ rechnet die App mit dem Ehegattensplitting (Zusammenveranlagung). Wenn Sie einzeln veranlagt werden, ist die geschätzte Ersparnis zu hoch.</string>
+
+    <!-- Tax profile: home office (§4 Abs. 5 Satz 1 Nr. 6c EStG) -->
+    <string name="homeoffice_titel">Homeoffice</string>
+    <string name="homeoffice_hinweis">6 € für jeden Tag, an dem Sie überwiegend zu Hause gearbeitet und die Arbeitsstätte nicht aufgesucht haben – höchstens 1.260 € im Jahr (210 Tage). Für denselben Tag nicht zusätzlich zur Entfernungspauschale.</string>
+    <string name="homeoffice_tage">Homeoffice-Tage im Jahr</string>
+    <string name="homeoffice_pendeln_unplausibel">Pendeltage und Homeoffice-Tage ergeben zusammen mehr als 230 Tage. Für denselben Tag ist nur eines von beiden zulässig – bitte prüfen.</string>
+
+    <!-- Tax profile: union dues (from 2026 in addition to the Pauschbetrag) -->
+    <string name="gewerkschaft_titel">Gewerkschaft / Berufsverband</string>
+    <string name="gewerkschaft_hinweis">Ab 2026 zusätzlich zum Arbeitnehmer-Pauschbetrag abziehbar. Nur hier eintragen, nicht zusätzlich als Beleg erfassen – sonst wird der Beitrag doppelt gezählt.</string>
+    <string name="gewerkschaft_feld">Jahresbeitrag (€)</string>
+
+    <!-- Tax return: estimated saving in euros -->
+    <string name="tax_return_ersparnis_titel">Geschätzte Ersparnis</string>
+    <string name="tax_return_ersparnis_hinweis">Differenz der Steuerlast mit und ohne die Abzüge, gerechnet nach dem Tarif des §32a EStG zuzüglich Solidaritätszuschlag und Kirchensteuer, plus die Steuerermäßigung nach §35a. Eine Schätzung auf Basis Ihrer Angaben – keine Steuerberechnung des Finanzamts.</string>
+    <string name="tax_return_ersparnis_fehlt">Für eine Ersparnis in Euro fehlt das zu versteuernde Einkommen im Steuerprofil. Ohne diese Angabe lässt sich nicht sagen, was ein Abzug wert ist – der Wert hängt vom persönlichen Steuersatz ab.</string>
+    <string name="tax_return_ersparnis_null">Ihr Einkommen liegt unter dem Grundfreibetrag – es fällt keine Einkommensteuer an, die die Abzüge senken könnten. Die Belege bleiben trotzdem sinnvoll, falls sich das Einkommen im Jahr noch ändert.</string>
+    <string name="tax_return_ersparnis_aufschluesselung">Einkommensteuer %1$s · Solidaritätszuschlag %2$s · Kirchensteuer %3$s</string>
+    <string name="tax_return_grenzsteuersatz">Grenzsteuersatz %1$s, Durchschnittssteuersatz %2$s</string>
+    <string name="tax_return_ermaessigung_unnutzbar">Davon können %1$s nicht wirken: die Steuerermäßigung nach §35a senkt nur die festgesetzte Einkommensteuer. Was darüber hinausgeht, wird weder erstattet noch in ein anderes Jahr vorgetragen.</string>
+
+    <!-- Tax return: §33 zumutbare Belastung -->
+    <string name="tax_return_zumutbar_titel">Zumutbare Belastung (§33 Abs. 3 EStG)</string>
+    <string name="tax_return_zumutbar_fehlt">Krankheitskosten wirken sich erst oberhalb der zumutbaren Belastung aus. Für deren Berechnung fehlen Einkommen bzw. Kinderzahl im Steuerprofil – der Betrag ist hier deshalb ungekürzt.</string>
+
+    <!-- Tax return: further notes -->
+    <string name="tax_return_homeoffice">davon Homeoffice-Pauschale</string>
+    <string name="tax_return_gewerkschaft">davon Gewerkschaftsbeitrag</string>
+    <string name="tax_return_gewerkschaft_zusatz_2026">Der Gewerkschaftsbeitrag ist ab 2026 zusätzlich zum Arbeitnehmer-Pauschbetrag abziehbar und wurde deshalb nicht in den Vergleich mit dem Pauschbetrag einbezogen.</string>
+    <string name="tax_return_gwg_hinweis">Mindestens ein Arbeitsmittel liegt über der 800-€-Netto-Grenze für geringwertige Wirtschaftsgüter (§6 Abs. 2 EStG). Solche Anschaffungen sind grundsätzlich über die Nutzungsdauer abzuschreiben, nicht in einem Jahr voll abzuziehen. Ausnahme: Computer-Hardware und Software, für die die Finanzverwaltung eine Nutzungsdauer von einem Jahr akzeptiert.</string>
+    <string name="tax_return_35a_arbeitskosten">§35a wurde für %1$d Beleg(e) auf die getrennt ausgewiesenen Arbeitskosten gerechnet.</string>
+
+    <!-- Tax return: deadlines (§149 AO, §152 AO, §355 AO) -->
+    <string name="tax_return_fristen_titel">Fristen</string>
+    <string name="frist_selbst">Abgabe ohne Berater</string>
+    <string name="frist_berater">Abgabe mit Steuerberater</string>
+    <string name="frist_freiwillig">Freiwillige Abgabe (Antragsveranlagung)</string>
+    <string name="frist_verbleibend">noch %1$d Tage</string>
+    <string name="frist_abgelaufen">abgelaufen</string>
+    <string name="frist_heute">heute</string>
+    <string name="frist_feiertag_hinweis">Fällt eine Frist auf einen Samstag oder Sonntag, verschiebt sie sich auf den nächsten Werktag (§108 Abs. 3 AO). Gesetzliche Feiertage Ihres Bundeslandes sind hier nicht berücksichtigt – im Zweifel einen Tag früher abgeben.</string>
+    <string name="frist_verspaetung_hinweis">Bei Verspätung: 0,25 % der festgesetzten Steuer je angefangenem Monat, mindestens 25 € pro Monat (§152 AO).</string>
+
+    <!-- Documents & obligations screen -->
+    <string name="title_unterlagen">Unterlagen &amp; Fristen</string>
+    <string name="unterlagen_oeffnen">Unterlagen &amp; Fristen</string>
+    <string name="unterlagen_intro">Was für eine Einkommensteuererklärung zusammenkommen muss – zusammengestellt aus der Sicht eines Steuerberaters.</string>
+    <string name="unterlagen_badge_app">erledigt diese App</string>
+    <string name="unterlagen_badge_vast">liegt dem Finanzamt vor</string>
+    <string name="unterlagen_vast_titel">Vorausgefüllte Steuererklärung (Belegabruf)</string>
+    <string name="unterlagen_vast_hinweis">Die markierten Nachweise liegen der Finanzverwaltung schon elektronisch vor und lassen sich in Mein ELSTER über den Belegabruf übernehmen – Sie müssen sie nicht suchen. Der Abruf ist eine Ausfüllhilfe, kein Vorschlag des Finanzamts: die Werte bleiben zu prüfen. Für den Abruf ist eine Freischaltung nötig, deren Code das Finanzamt per Post schickt.</string>
+    <string name="unterlagen_35a_hinweis">Bei haushaltsnahen Dienstleistungen und Handwerkerleistungen brauchen Sie Rechnung UND Zahlungsnachweis. Barzahlung wird nicht anerkannt (§35a Abs. 5 EStG).</string>
+
+    <!-- Filing obligation quick check (Pflichtveranlagung) -->
+    <string name="pflicht_titel">Müssen Sie überhaupt abgeben?</string>
+    <string name="pflicht_intro">Kreuzen Sie an, was auf das Steuerjahr zutrifft. Die Angaben werden nicht gespeichert.</string>
+    <string name="pflicht_gewinneinkuenfte">Einkünfte aus selbstständiger oder gewerblicher Tätigkeit</string>
+    <string name="pflicht_mehrere_arbeitgeber">Gleichzeitig mehrere Arbeitgeber</string>
+    <string name="pflicht_steuerklasse_kombi">Steuerklassenkombination III/V oder IV mit Faktor</string>
+    <string name="pflicht_lohnersatz">Lohnersatzleistungen über 410 € (Arbeitslosen-, Kranken-, Elterngeld)</string>
+    <string name="pflicht_freibetrag_elstam">Ein eingetragener Freibetrag in den ELStAM</string>
+    <string name="pflicht_vermietung">Einkünfte aus Vermietung und Verpachtung</string>
+    <string name="pflicht_rentner">Rente über dem Grundfreibetrag</string>
+    <string name="betrag_euro">Betrag im Jahr (€)</string>
+    <string name="pflicht_ergebnis_ja">Sie sind zur Abgabe verpflichtet:</string>
+    <string name="pflicht_ergebnis_nein">Nach diesen Angaben besteht keine Abgabepflicht.</string>
+
+    <!-- Receipt detail: §35a labour share -->
+    <string name="feld_arbeitskosten">Arbeitskosten (§35a)</string>
+    <string name="arbeitskosten_hinweis">Nur der auf der Rechnung getrennt ausgewiesene Arbeitsanteil ist begünstigt – Material, Ersatzteile und Baustoffe nicht. Ohne diese Angabe rechnet die App mit dem vollen Rechnungsbetrag und weist das Ergebnis als Obergrenze aus.</string>
+    <string name="arbeitskosten_gespeichert">Arbeitskosten gespeichert</string>
+    <string name="arbeitskosten_ueber_brutto">Die Arbeitskosten können nicht höher sein als der Rechnungsbetrag.</string>
+</resources>

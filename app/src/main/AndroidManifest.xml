@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Camera to capture receipt images (CameraX). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Internet: minimal extracted receipt TEXT is sent to the Claude API.
+         Receipt image bytes are never transmitted. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Camera hardware is not strictly required (device may lack one). -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <application
+        android:name=".SteuerApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SteuerApp">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.SteuerApp">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Exposes generated tax-return PDFs (filesDir/exports/) as content://
+             URIs so they can be opened/shared without leaking file:// paths.
+             Authority must match FILE_PROVIDER_AUTHORITY in TaxReturnScreen.kt. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="de.hemati.steuerapp.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+
+</manifest>
