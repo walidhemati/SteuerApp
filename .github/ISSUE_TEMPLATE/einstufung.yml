@@ -1,0 +1,75 @@
+name: "Beleg falsch eingestuft"
+description: "Ein Beleg wurde als absetzbar erkannt, obwohl er es nicht ist — oder umgekehrt."
+title: "[Einstufung] "
+labels: ["einstufung"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke! Falsch **positive** Einstufungen sind dabei die wichtigeren: eine erfundene
+        Absetzbarkeit landet als Euro-Betrag im PDF, das an das Finanzamt geht.
+
+        ---
+
+        ## ⚠️ Bitte **kein Foto** anhängen
+
+        Fügen Sie **anonymisierten Text** ein, kein Bild des Belegs. Bitte vorher entfernen:
+        Namen, Adressen, IBANs, Kunden- und Rechnungsnummern, Steuer-IDs, QR- und Barcodes.
+
+        Ersetzen Sie sie einfach durch Platzhalter (`Max Mustermann`, `DE00 0000 0000`). Für die
+        Einstufung zählen Händlername, Positionsbezeichnungen und Beträge — der Rest wird nicht
+        gebraucht.
+
+  - type: textarea
+    id: ocr
+    attributes:
+      label: "Erkannter Beleg-Text (anonymisiert)"
+      description: >
+        Am besten der Text, den die App ausgelesen hat. Falls nicht zugänglich, tippen Sie ab, was
+        auf dem Beleg steht.
+      render: text
+      placeholder: |
+        Musterfirma Sanitär GmbH
+        Rechnung Nr. 00000
+        Arbeitsleistung Badinstallation   480,00 EUR
+        Material                          210,00 EUR
+        Gesamt brutto                     690,00 EUR
+        Zahlbar innerhalb 14 Tagen per Überweisung
+    validations:
+      required: true
+
+  - type: dropdown
+    id: richtung
+    attributes:
+      label: "Art des Fehlers"
+      options:
+        - "Als absetzbar erkannt, ist es aber nicht (falsch positiv)"
+        - "Als nicht absetzbar erkannt, ist es aber (falsch negativ)"
+        - "Absetzbar, aber falsche Kategorie oder falscher §"
+    validations:
+      required: true
+
+  - type: input
+    id: tatsaechlich
+    attributes:
+      label: "Was die App gesagt hat"
+      placeholder: "§35a Handwerkerleistung, absetzbar, Vertrauen 0,62"
+    validations:
+      required: true
+
+  - type: input
+    id: erwartet
+    attributes:
+      label: "Was richtig gewesen wäre"
+      description: "Wenn möglich mit § — sonst reicht die Kategorie."
+      placeholder: "§35a Abs. 3 EStG, aber nur auf die Arbeitsleistung (480 €), nicht auf das Material"
+    validations:
+      required: true
+
+  - type: input
+    id: jahr
+    attributes:
+      label: "Steuerjahr des Belegs"
+      placeholder: "2026"
+    validations:
+      required: false

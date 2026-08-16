@@ -1,0 +1,61 @@
+name: "Steuerregel falsch oder veraltet"
+description: "Eine hinterlegte Steuerregel, ein Satz, ein Grenzwert oder eine Frist stimmt nicht (mehr)."
+title: "[Regel] "
+labels: ["steuerregel"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke! Steuerregeln veralten jedes Jahr — solche Meldungen sind besonders wertvoll.
+
+        **Bitte keine echten Belege, IBANs, Steuer-IDs oder Adressen einfügen.**
+
+  - type: input
+    id: paragraf
+    attributes:
+      label: "Welcher §?"
+      description: "Die Fundstelle, so genau wie möglich."
+      placeholder: "§ 9 Abs. 1 Satz 3 Nr. 4 EStG"
+    validations:
+      required: true
+
+  - type: input
+    id: jahr
+    attributes:
+      label: "Veranlagungszeitraum"
+      description: "Für welches Steuerjahr gilt der Wert?"
+      placeholder: "2026"
+    validations:
+      required: true
+
+  - type: input
+    id: quelle
+    attributes:
+      label: "Primärquelle (URL)"
+      description: >
+        Link auf gesetze-im-internet.de oder eine BMF-Veröffentlichung. Ohne Primärquelle kann die
+        Regel nicht als geprüft übernommen werden — Sekundärquellen (Steuerportale, Blogs) reichen
+        dafür nicht aus.
+      placeholder: "https://www.gesetze-im-internet.de/estg/__9.html"
+    validations:
+      required: true
+
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: "Erwartet vs. tatsächlich"
+      description: "Welcher Wert steht in der App, und welcher wäre richtig?"
+      placeholder: |
+        App rechnet mit: 30 ct ab dem ersten Kilometer
+        Richtig wäre:    38 ct ab dem ersten Kilometer
+        Auswirkung:      bei 25 km × 220 Tagen rund 440 € zu wenig
+    validations:
+      required: true
+
+  - type: textarea
+    id: sonstiges
+    attributes:
+      label: "Sonstiges"
+      description: "Alles Weitere — Übergangsregelungen, BFH-Rechtsprechung, Ausnahmen."
+    validations:
+      required: false

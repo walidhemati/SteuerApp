@@ -147,7 +147,9 @@
     <string name="einkommen_feld">Zu versteuerndes Einkommen (€ pro Jahr)</string>
     <string name="bundesland_titel">Bundesland</string>
     <string name="bundesland_keine_angabe">keine Angabe</string>
-    <string name="bundesland_hinweis">Wird nur für den Kirchensteuersatz benötigt: 8 % in Bayern und Baden-Württemberg, 9 % in den übrigen Ländern.</string>
+    <!-- formatted="false": contains two literal % signs and takes no format arguments. Without
+         this, aapt2 warns "Multiple substitutions specified in non-positional format". -->
+    <string name="bundesland_hinweis" formatted="false">Wird nur für den Kirchensteuersatz benötigt: 8 % in Bayern und Baden-Württemberg, 9 % in den übrigen Ländern.</string>
     <string name="kirchensteuer_pflichtig">Kirchensteuerpflichtig</string>
     <string name="kinder_titel">Kinder</string>
     <string name="kinder_hinweis">Kinder, für die Sie Kindergeld oder einen Freibetrag nach §32 Abs. 6 EStG erhalten. Senkt die zumutbare Belastung bei Krankheitskosten (§33 Abs. 3 EStG).</string>

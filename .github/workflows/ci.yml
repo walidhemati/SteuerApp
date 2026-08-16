@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test (JDK ${{ matrix.jdk }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 17 is the bytecode target; 21 is what the project is actually developed on.
+        # JDK 25 is known to fail: Kotlin 2.0.21 / Gradle 8.9 cannot parse the version
+        # string and abort before compiling. Do not add it expecting it to work.
+        jdk: ['17', '21']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.jdk }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.jdk }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # A hosted runner has no stale Gradle cache, which is the point: locally, a bare
+      # ./gradlew reports BUILD SUCCESSFUL with everything UP-TO-DATE and runs nothing.
+      # --rerun-tasks makes this a genuine check rather than ceremony.
+      - name: Assemble debug APK
+        run: ./gradlew :app:assembleDebug --rerun-tasks --no-daemon
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest --rerun-tasks --no-daemon
+
+      - name: Fail on Kotlin compiler warnings
+        run: |
+          warnings=$(./gradlew :app:compileDebugKotlin --rerun-tasks -q --no-daemon 2>&1 | grep '^w:' || true)
+          if [ -n "$warnings" ]; then
+            echo "::error::Kotlin compiler emitted warnings. The project builds warning-free; keep it that way."
+            echo "$warnings"
+            exit 1
+          fi
+          echo "No compiler warnings."
+
+      # The console summary is not trusted anywhere in this project. Count from the XML.
+      - name: Verify test results from XML
+        run: |
+          xml_dir=app/build/test-results/testDebugUnitTest
+          if ! ls "$xml_dir"/*.xml >/dev/null 2>&1; then
+            echo "::error::No test-result XML found. The test task did not actually run."
+            exit 1
+          fi
+
+          read -r tests skipped failures errors <<< "$(
+            grep -ho 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' "$xml_dir"/*.xml |
+            awk -F'"' '{t+=$2;s+=$4;f+=$6;e+=$8} END {print t, s, f, e}'
+          )"
+          echo "tests=$tests skipped=$skipped failures=$failures errors=$errors"
+
+          if [ "$failures" -ne 0 ] || [ "$errors" -ne 0 ]; then
+            echo "::error::$failures failures, $errors errors."
+            exit 1
+          fi
+
+          # A test class that silently failed to run produces no XML and no complaint.
+          xml_count=$(ls "$xml_dir"/*.xml | wc -l)
+          src_count=$(find app/src/test -name '*.kt' | wc -l)
+          if [ "$xml_count" -ne "$src_count" ]; then
+            echo "::error::$xml_count result files for $src_count test sources — a class did not run."
+            exit 1
+          fi
+
+          echo "test_total=$tests" >> "$GITHUB_ENV"
+
+      # CLAUDE.md carries a live Status block. Its own maintenance protocol says the test
+      # count must be updated in the same change that alters it; this enforces that.
+      - name: Verify CLAUDE.md status block matches reality
+        run: |
+          claimed=$(grep -oP '\*\*\K[0-9]+(?= tests / 0 failures)' CLAUDE.md | head -1)
+          if [ -z "$claimed" ]; then
+            echo "::error::Could not find the test count in the CLAUDE.md Status block."
+            exit 1
+          fi
+          if [ "$claimed" != "$test_total" ]; then
+            echo "::error::CLAUDE.md Status claims $claimed tests, the XML says $test_total. Update the Status block in the same change (see its maintenance protocol)."
+            exit 1
+          fi
+          echo "CLAUDE.md Status block agrees with the XML: $test_total tests."
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-jdk${{ matrix.jdk }}
+          path: app/build/test-results/testDebugUnitTest/*.xml
+          if-no-files-found: error

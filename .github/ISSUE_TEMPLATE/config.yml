@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Sicherheitslücke melden"
+    url: https://github.com/walidhemati/SteuerApp/security/advisories/new
+    about: "Bitte NICHT als öffentliches Issue. Vertraulich über GitHub Security melden — siehe SECURITY.md."
+  - name: "Steuerberatung"
+    url: https://www.bstbk.de/de/steuerberater/steuerberatersuche
+    about: "Diese App leistet keine Steuerberatung. Bei Fragen zum eigenen Steuerfall an eine Steuerberaterin oder einen Steuerberater wenden."

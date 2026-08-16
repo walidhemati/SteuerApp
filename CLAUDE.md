@@ -49,25 +49,23 @@ it is. It does not license lowering the evidence bar anywhere in this file.
 |---|---|
 | Version | `versionName 1.0` / `versionCode 1` (`app/build.gradle.kts`) |
 | Branch | `main` (only branch; no branches have been cut yet) |
-| Last updated | 2026-08-16 |
-| Build | `:app:assembleDebug` **succeeds** on JDK 21 → `app/build/outputs/apk/debug/app-debug.apk`, 84.8 MiB (debug, unminified, unstripped native libs). 0 Kotlin compiler warnings; 2 non-Kotlin build warnings, see below. |
+| Last updated | 2026-08-16 (build, tests, release-variant build and repo docs all re-verified that day) |
+| Build | `:app:assembleDebug` **succeeds** on JDK 21 → `app/build/outputs/apk/debug/app-debug.apk`, 84.8 MiB (debug, unminified, unstripped native libs). 0 Kotlin compiler warnings. `:app:assembleRelease` also succeeds → `app-release-unsigned.apk`, 77.7 MiB, **unsigned**. |
 | Unit tests | **352 tests / 0 failures / 0 errors / 0 skipped**, 12 test classes, 2.6 s of test execution. Counted from `app/build/test-results/testDebugUnitTest/*.xml` after `--rerun-tasks` on 2026-08-16. |
 | Instrumented tests | none — there is no `androidTest` source set. The `testInstrumentationRunner` line in `app/build.gradle.kts` is inert boilerplate. |
 | Room schema version | **4**, with `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, no `fallbackToDestructiveMigration`, `exportSchema = false` |
 | Last device/emulator verification | 2026-08-12, emulator `Medium_Phone_API_36.0` (API 36). No verification on physical hardware, ever. |
-| Repo state | Public on GitHub since 2026-08-16 (`walidhemati/SteuerApp`, default branch `main`). Licensed **Apache-2.0** (`LICENSE`), with `NOTICE` disclosing the proprietary ML Kit dependency. No `CONTRIBUTING.md`, no `SECURITY.md`, no `PRIVACY.md`, no `.github/`, no CI. |
+| Repo state | Public on GitHub since 2026-08-16 (`walidhemati/SteuerApp`, default branch `main`). Licensed **Apache-2.0** (`LICENSE`), with `NOTICE` disclosing the proprietary ML Kit dependency. `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`, two issue templates and GitHub Actions CI (JDK 17 + 21) all present. |
 | Code size | 59 main sources / 12,156 lines; 12 test sources / 6,043 lines; 3,381 comment lines in `main` — ~28 % of all lines, ~30 % of non-blank lines, deliberately. |
 
-**Known build warnings (real, reproducible, not yet fixed):**
-1. `res/values/strings.xml`, resource `bundesland_hinweis` — `Multiple substitutions specified in
-   non-positional format of string resource string/bundesland_hinweis.` The string contains two
-   literal `%` signs ("8 %", "9 %") and takes no format arguments at all, so the fix is
-   `formatted="false"` on that element; positional arguments are not an option here. (The resource
-   merger and `aapt2` disagree by two lines about where it sits — cite the resource name, not a line
-   number.)
+**Known build warnings:**
+1. ~~`bundesland_hinweis` non-positional format warning.~~ **Fixed 2026-08-16** with
+   `formatted="false"` on that element — the string carries two literal `%` signs ("8 %", "9 %") and
+   takes no format arguments, so positional arguments were never an option. Build re-verified clean
+   afterwards. Any future string with a literal `%` and no arguments needs the same attribute.
 2. `:app:stripDebugDebugSymbols` — cannot strip `libmlkit_google_ocr_pipeline.so`, `libsqlcipher.so`,
    `libandroidx.graphics.path.so`, `libimage_processing_util_jni.so`, `libsurface_util_jni.so`. Benign
-   for debug; it is why the debug APK is ≈85 MiB.
+   for debug; it is why the debug APK is ≈85 MiB. Still present, and expected.
 
 ### Works and verified
 
@@ -95,8 +93,12 @@ Verified means observed running, not merely compiled (see the maintenance protoc
 - **`DataWiper.wipeAll()` on a device.** Reached from Settings → **„Alle Daten löschen"**
   (`R.string.alle_daten_loeschen`, `strings.xml:15`; confirm dialog → `wipeAll` → `finishAffinity`,
   `SettingsScreen.kt`). Unit-untested and unobserved; it is destructive by design.
-- **The release build type.** Never built. `isMinifyEnabled = false`, no `signingConfigs` block
-  exists at all, so a release APK would be unsigned; only debug-signed APKs have ever existed.
+- **The release build type — compiles, but has never been installed or run.** First built
+  2026-08-16: `:app:assembleRelease --rerun-tasks` succeeds in ~86 s and produces
+  `app-release-unsigned.apk`, 77.7 MiB, and `lintVitalRelease` passes. But `isMinifyEnabled = false`
+  and there is **no `signingConfigs` block at all**, so the artefact is exactly what its name says —
+  unsigned, and therefore not installable without signing it yourself. No release APK has ever been
+  put on a device. Only debug-signed builds have ever run.
 
 ### Next up
 
@@ -116,38 +118,46 @@ Publication-critical items first (1–7), then the two largest standing technica
    staged content found no key material. Commits are authored as
    `walidhemati@users.noreply.github.com` — keep it that way rather than the Shikenso work address,
    since this is personal side work and commit metadata is public and permanent.
-3. **CI (GitHub Actions).** Warranted more here than in a typical repo, because the local runner has
-   a documented false-green trap. A hosted runner has no stale Gradle cache, so
-   `:app:testDebugUnitTest --rerun-tasks` + `:app:assembleDebug --rerun-tasks` is a genuine check.
-   Run a matrix over JDK 17 **and** 21 — CI on 17 alone never exercises the JDK the project is
-   actually built on, and 17 is not installed on the reference machine. Upload the test-results XML
-   as an artefact and fail on any failure or error. While you are there, add the cheap consistency
-   gates this file cannot enforce on its own: fail if `versionCode` in `app/build.gradle.kts` changed
-   without a new [Version history](#version-history) row, and fail if the test total in the Status
-   table does not match the XML.
-4. **`PRIVACY.md`, `SECURITY.md`, `CONTRIBUTING.md`.** The privacy material already exists in code
-   comments and one in-app string and just has no single home. `SECURITY.md` must carry the API-key
-   threat-model caveat so nobody copies that pattern out of context, and must state that
-   `DataWiper.wipeAll()` leaves the Android Keystore master key entry in place. `CONTRIBUTING.md`
-   should stay short and point at [Contributing conventions](#contributing-conventions) rather than
-   duplicate it.
-5. **Two issue templates**, narrowly useful: "Steuerregel falsch oder veraltet" (require §,
-   Veranlagungszeitraum, primary-source URL, expected vs actual figure) and "Beleg falsch eingestuft"
-   (require **anonymised** OCR text plus expected category and §, and explicitly ask contributors
-   *not* to attach a photo). The second is the privacy-safe way to collect the one thing the project
-   most lacks: real ML Kit output.
-6. **Fix the README drift** listed under Known gaps, and state an answer to "where do I get the
-   APK" — today the honest answer is "build it yourself and sideload the debug APK".
-7. **Fix `bundesland_hinweis`** by adding `formatted="false"` to that element.
+3. ~~CI (GitHub Actions).~~ **Done 2026-08-16** — `.github/workflows/ci.yml`. Matrix over JDK 17 and
+   21, `--rerun-tasks` on every Gradle invocation, test-results XML uploaded per JDK. It fails on:
+   any Kotlin `w:` warning, any test failure or error, **an XML-file count that does not equal the
+   test-source count** (a class that silently fails to run produces no XML and no complaint), and a
+   test total in the Status table above that disagrees with the XML — so this file cannot drift from
+   reality unnoticed. The `versionCode`-without-a-Version-history-row gate is **not** implemented
+   yet; add it when the first bump happens. Do not add JDK 25 to the matrix expecting it to work.
+4. ~~`PRIVACY.md`, `SECURITY.md`, `CONTRIBUTING.md`.~~ **Done 2026-08-16.** `SECURITY.md` carries the
+   API-key threat-model caveat (the pattern does not survive store distribution), the `DataWiper`
+   Keystore-entry residual, and the unsigned-release fact. `PRIVACY.md` is German with an English
+   summary and names Anthropic as a US third-country recipient on the opt-in path. `CONTRIBUTING.md`
+   is the ten rules a first PR would break, plus the false-green trap; it points here rather than
+   duplicating.
+5. ~~Two issue templates.~~ **Done 2026-08-16** — `.github/ISSUE_TEMPLATE/`. "Steuerregel falsch oder
+   veraltet" requires the §, the Veranlagungszeitraum, a primary-source URL and expected-vs-actual.
+   "Beleg falsch eingestuft" requires **anonymised** OCR text and asks explicitly for no photograph —
+   the privacy-safe way to collect the one thing the project most lacks, real ML Kit output. Route
+   security reports away from public issues via `config.yml`.
+6. ~~Fix the README drift.~~ **Done 2026-08-16.** The intro now covers the euro estimate, the §149 AO
+   deadlines and the checklist; the engine story is no longer inverted (local classifier first, AI
+   optional and off, with the Settings toggle named); the Steuerprofil step names the fields that
+   actually matter and says what breaks without them; the €4.500 Höchstbetrag is described as a
+   warning rather than an applied cap; JDK guidance is 17–21-not-25; `local.properties` and a test
+   command are in the build section; the wrapper-regeneration step is gone; and the Datenschutz
+   section now matches the in-app string. "Build it yourself and sideload the debug APK" is stated.
+7. ~~Fix `bundesland_hinweis`.~~ **Done 2026-08-16**, see Known build warnings above.
 8. **Get one real photograph through the OCR path.** This is the project's largest unverified claim
    and the thing no amount of unit testing can substitute for. Cheapest credible route: an
    `androidTest` source set feeding a bitmap straight into `OcrService`, which also gives the project
    the instrumented source set it currently lacks. Failing that, a physical device or
    `-camera-back webcam0`. Until this is done, nothing may describe the OCR path as verified.
-9. **Build the release variant once, and decide the signing story.** `isMinifyEnabled = false` and
-   there is no `signingConfigs` block, so today a release build would produce an unsigned APK that
-   has never been compiled, let alone run. Either add a documented, key-out-of-repo signing config
-   or state in the README that debug-sideload is the only supported distribution.
+9. **Decide the signing story.** The build half is done: `:app:assembleRelease` was run for the first
+   time on 2026-08-16 and succeeds, `lintVitalRelease` included — so the release variant compiles and
+   the question is purely distribution. It emits `app-release-unsigned.apk` (77.7 MiB), which cannot
+   be installed as-is. The README now states that building it yourself and sideloading the **debug**
+   APK is the only supported route, which is honest but is not a distribution story. Choose one:
+   add a `signingConfigs` block reading credentials from `~/.gradle/gradle.properties` or CI secrets
+   (**never** a keystore in the repo — `*.jks`/`*.keystore` are gitignored and must stay that way),
+   or keep debug-sideload and say so permanently. Also decide `isMinifyEnabled`: it is `false`, so
+   nothing is shrunk or obfuscated and the release APK is only ~8 % smaller than the debug one.
 
 ---
 
@@ -889,26 +899,10 @@ Testing discipline that must survive changes:
   year table. §33's zumutbare Belastung and the 2026 Gewerkschaftsbeiträge additivity are both modelled
   and tested, and the §33 rule is marked verified against the statute.
 - **`README.md` (German) is the user-facing entry point; this file is the contributor and agent one.**
-  Where the two disagree, check the source and fix whichever is wrong. The README is accurate on the
-  tax anchors, the model id, the SDK levels, the structured outputs, the PDF path, the
-  Entfernungspauschale rates and its own Status section. Four drifts need fixing before publication
-  (item 6 above), after which this bullet reduces to its first sentence.
-  1. **It inverts the engine story.** The Claude key is a flat prerequisite and entering it is step 1
-     of "Erster Start"; the pipeline is described as "OCR → Claude", with no mention of the local
-     classifier or the Settings AI toggle. The local engine is the default and the floor.
-  2. **The Steuerprofil step names 3 of the 11 fields now collected**, and the omissions are material:
-     without `annualTaxableIncomeCents` the euro estimate is null, without the commute fields the
-     Entfernungspauschale is 0 — so a literal reader never sees the two features the README's own
-     Status section advertises. The intro is likewise accurate but incomplete: no euro estimate, no
-     §149 AO deadlines, no checklist / Pflichtveranlagung check.
-  3. **Smaller factual fixes:** the €4.500 Höchstbetrag is stated as if applied, when `RulesEngine`
-     only raises `commuteMayHitPublicTransportCap` as a warning; "JDK 17" is a hard prerequisite (see
-     Quick start); `local.properties` appears only in a gitignore context, not as a setup step; no
-     test command appears anywhere; the Gradle-wrapper-regeneration fallback step should go.
-  4. **The Datenschutz section is *less* precise than the in-app `datenschutz_hinweis` string**, which
-     correctly says the network call happens only when the user has switched AI on. The "purely
-     private tool" framing is right about the threat model but reads oddly on a public repo — keep the
-     caveat, separate it from the framing.
+  Where the two disagree, check the source and fix whichever is wrong. The four documented drifts were
+  fixed on 2026-08-16 (Next up item 6). The README, `PRIVACY.md` and the in-app `datenschutz_hinweis`
+  string now all describe the same behaviour — **change all three together**, or the next reader will
+  not know which one to believe.
 - **Nothing has ever run on physical hardware.** Every device observation on record is from
   `Medium_Phone_API_36.0` (API 36) on 2026-08-12.
 
