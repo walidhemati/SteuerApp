@@ -1,10 +1,11 @@
 # SteuerApp — persönlicher Einkommensteuer-Belegsammler & Erklärungs-Vorbereiter
 
-Eine **rein private** Android-App (ein Nutzer, sideloaded APK), die Belege fotografiert,
+Eine **Einzelplatz-Android-App** (ein Nutzer, sideloaded APK), die Belege fotografiert,
 sie **auf dem Gerät** per OCR ausliest, **offline anhand hinterlegter Steuerregeln** einstuft
 (die Claude-API ist optional und standardmäßig **aus**) und pro Beleg eine
-individuelle Abzugsfähigkeits-Einschätzung (mit zitiertem §) trifft, und daraus auf Knopfdruck
+Abzugsfähigkeits-Einschätzung (mit zitiertem §) **vorschlägt**, und daraus auf Knopfdruck
 (*„Steuererklärung erstellen“*) ein kategorisiertes PDF inkl. Mein-ELSTER-Zuordnung erzeugt.
+Alle Daten bleiben auf dem Gerät; es gibt kein Backend und kein Nutzerkonto.
 
 > **Was diese App ist — und was nicht**
 >
@@ -154,4 +155,28 @@ Fristenberechnung, Kamera-Vorschau und dreiseitiger PDF-Export.
 > Text; echte ML-Kit-Ausgabe ist unordentlicher. Dafür braucht es ein physisches Gerät oder eine
 > Webcam-Durchleitung in den Emulator.
 
-Dies ist ein privates Hilfswerkzeug und ersetzt **keine** Steuerberatung.
+---
+
+## Lizenz
+
+Der Quellcode dieses Projekts steht unter der **Apache-Lizenz 2.0** — siehe [LICENSE](LICENSE).
+
+**Eine Abhängigkeit ist ausdrücklich nicht quelloffen:** die Texterkennung nutzt
+`com.google.mlkit:text-recognition`, ein proprietäres Google-Binary unter den
+[ML-Kit-Nutzungsbedingungen](https://developers.google.com/ml-kit/terms). Die Apache-Lizenz gilt für
+den Code in diesem Repository, nicht für dieses Binary. Ein vollständig freier Build wäre nur mit
+einer anderen OCR-Engine möglich. Alle Abhängigkeiten und ihre Lizenzen sind in [NOTICE](NOTICE)
+aufgeführt.
+
+---
+
+## Haftungsausschluss
+
+Diese App ist ein **Vorbereitungswerkzeug**, kein Übermittlungsweg: kein ERiC, kein Backend, keine
+Übertragung an das Finanzamt, kein Nutzerkonto. Die Erklärung wird von der nutzenden Person selbst
+über ihr eigenes Mein ELSTER eingereicht.
+
+Sie leistet **keine Hilfeleistung in Steuersachen** im Sinne des StBerG und ist **keine
+Steuerberatung**. Alle Beträge sind Schätzungen mit bekannter Fehlerrichtung und müssen vor der
+Abgabe geprüft werden. Für die abgegebene Erklärung ist allein die einreichende Person
+verantwortlich. Es wird keine Haftung für die berechneten Zahlen übernommen.

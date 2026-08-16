@@ -55,7 +55,7 @@ it is. It does not license lowering the evidence bar anywhere in this file.
 | Instrumented tests | none — there is no `androidTest` source set. The `testInstrumentationRunner` line in `app/build.gradle.kts` is inert boilerplate. |
 | Room schema version | **4**, with `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, no `fallbackToDestructiveMigration`, `exportSchema = false` |
 | Last device/emulator verification | 2026-08-12, emulator `Medium_Phone_API_36.0` (API 36). No verification on physical hardware, ever. |
-| Repo state | Public on GitHub since 2026-08-16 (`walidhemati/SteuerApp`, default branch `main`, one commit). **No `LICENSE` yet — the code is therefore all-rights-reserved, see [Next up](#next-up) item 1.** No `CONTRIBUTING.md`, no `SECURITY.md`, no `PRIVACY.md`, no `.github/`, no CI. |
+| Repo state | Public on GitHub since 2026-08-16 (`walidhemati/SteuerApp`, default branch `main`). Licensed **Apache-2.0** (`LICENSE`), with `NOTICE` disclosing the proprietary ML Kit dependency. No `CONTRIBUTING.md`, no `SECURITY.md`, no `PRIVACY.md`, no `.github/`, no CI. |
 | Code size | 59 main sources / 12,156 lines; 12 test sources / 6,043 lines; 3,381 comment lines in `main` — ~28 % of all lines, ~30 % of non-blank lines, deliberately. |
 
 **Known build warnings (real, reproducible, not yet fixed):**
@@ -102,13 +102,14 @@ Verified means observed running, not merely compiled (see the maintenance protoc
 
 Publication-critical items first (1–7), then the two largest standing technical risks (8–9).
 
-1. **`LICENSE` — now the most urgent item, because the repository is already public.** Absent, and
-   legally blocking: without one the code is all-rights-reserved, so nobody may fork it, and a public
-   repo with no licence does not satisfy a FOSS publication requirement. Note the complication:
-   `com.google.mlkit:text-recognition` is a proprietary Google binary under the ML Kit terms;
-   everything else (Room, Compose, OkHttp/Retrofit, Tink, SQLCipher Community) is Apache-2.0/BSD.
-   Apache-2.0 or EUPL-1.2 is the low-friction pick; whatever is chosen, add a short
-   dependency/licence note disclosing the ML Kit exception.
+1. ~~`LICENSE`.~~ **Done 2026-08-16: Apache-2.0.** The canonical text is in `LICENSE`
+   (`Copyright 2026 Walid Hemati`) and `NOTICE` records the dependency licences. The one that matters:
+   `com.google.mlkit:text-recognition` is a **proprietary** Google binary under the ML Kit terms, not
+   FOSS — Apache-2.0 covers this repository's source but not that binary, so a fully free build would
+   need a different OCR engine. Everything else (AndroidX/Compose/Room/CameraX, Tink,
+   OkHttp/Retrofit, kotlinx) is Apache-2.0; SQLCipher Community is BSD-style; JUnit is EPL-1.0 and
+   test-only. **Update `NOTICE` whenever a dependency is added or upgraded** — a stale licence
+   inventory on a public repo is worse than none, because it reads as a checked claim.
 2. ~~`git init` plus one reviewed initial commit.~~ **Done 2026-08-16.** `.kotlin/` was added to
    `.gitignore` first; `local.properties`, `*.keystore`, `*.jks`, `apikeys.properties`, `app/build/`
    and the APK were all confirmed excluded (92 files / 1.2 MB staged); a secret-pattern scan over the

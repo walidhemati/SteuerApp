@@ -1,0 +1,79 @@
+SteuerApp
+Copyright 2026 Walid Hemati
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+================================================================================
+Third-party dependencies
+================================================================================
+
+Most of this project's dependencies are Apache-2.0 licensed, which is compatible
+with the licence above. Two need calling out explicitly.
+
+--------------------------------------------------------------------------------
+NOT open source — Google ML Kit
+--------------------------------------------------------------------------------
+
+    com.google.mlkit:text-recognition:16.0.1
+
+ML Kit Text Recognition performs the on-device OCR. It is a PROPRIETARY Google
+binary distributed under the ML Kit terms of service, not under a free or open
+source licence:
+
+    https://developers.google.com/ml-kit/terms
+
+The Apache-2.0 licence in LICENSE covers the SteuerApp source code in this
+repository. It does NOT extend to the ML Kit binary, which remains under
+Google's terms. Anyone forking, redistributing or shipping a build of this app
+is bound by those terms in addition to Apache-2.0, and a fully free-software
+build of this project is not possible without replacing the OCR engine (for
+example with Tesseract).
+
+This is disclosed here because a repository published as open source should not
+leave a proprietary component to be discovered in the dependency list.
+
+--------------------------------------------------------------------------------
+SQLCipher — BSD-style, but note the edition
+--------------------------------------------------------------------------------
+
+    net.zetetic:sqlcipher-android:4.6.1
+
+Used for the encrypted Room database. SQLCipher Community Edition is distributed
+by Zetetic LLC under a BSD-style licence and is free to use, including
+commercially. Zetetic also sells commercial editions under different terms; this
+project depends on the Community Edition only.
+
+    https://www.zetetic.net/sqlcipher/license/
+
+--------------------------------------------------------------------------------
+Apache-2.0 dependencies
+--------------------------------------------------------------------------------
+
+    androidx.*                          AndroidX, Jetpack Compose, Room,
+                                        CameraX, Navigation, Lifecycle
+    com.google.android.material:material
+    com.google.crypto.tink:tink-android
+    com.squareup.okhttp3:*              OkHttp, logging-interceptor
+    com.squareup.retrofit2:retrofit
+    com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter
+    org.jetbrains.kotlinx:*             kotlinx.serialization, coroutines
+    org.jetbrains.kotlin:*              Kotlin stdlib and Gradle plugins
+
+--------------------------------------------------------------------------------
+Test-only dependency
+--------------------------------------------------------------------------------
+
+    junit:junit:4.13.2                  Eclipse Public License 1.0
+
+JUnit is a test dependency only. It is not linked into or shipped in the APK.
+
+================================================================================
+
+No network service is used by this application other than api.anthropic.com,
+and only on the opt-in AI path, which is disabled by default. See README.md and
+CLAUDE.md for the privacy and security model.
+
+This summary is provided in good faith for orientation. It is not legal advice,
+and it is not a substitute for reading the licences themselves. Verify it before
+relying on it for redistribution, and re-check it whenever a dependency is added
+or upgraded.
